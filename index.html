@@ -176,6 +176,7 @@
   .periods .p b { color: var(--text); margin-left: 3px; }
 
   #video:not(:empty) { margin-top: 12px; }
+  .frame-wrap { max-width: max(320px, calc((100svh - 150px) * 16 / 9)); margin: 0 auto; }
   .frame { position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
   .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
   .picker { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
@@ -214,6 +215,28 @@
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: var(--text); color: var(--bg); font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 999px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 50; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* ---------- wide screens ---------- */
+  header { transition: transform .25s ease; }
+  header.hide { transform: translateY(-100%); }
+  @media (min-width: 700px) {
+    .inner, .wrap { max-width: 1480px; padding-left: 28px; padding-right: 28px; }
+    .sports { margin: 0 -28px; padding: 0 28px 12px; scroll-padding-inline: 28px; }
+    /* list: leagues flow into columns (masonry-like) */
+    .cols { columns: 330px; column-gap: 20px; }
+    .cols .section { break-inside: avoid; display: inline-block; width: 100%; margin-top: 0; padding-top: 16px; }
+  }
+  @media (min-width: 900px) {
+    .toolbar { flex-direction: row; align-items: center; }
+    .seg { flex: 0 0 auto; }
+    .seg button { padding: 7px 16px; }
+    .tb-row { flex: 1; }
+    .tb-row select { width: 260px; max-width: none; }
+    .cols { columns: 360px; column-gap: 24px; }
+    /* detail: main (scoreboard + video) | side (stats + info) */
+    .detail { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+    .detailbar .db-title { font-size: 14px; }
+    .sb-score { font-size: 56px; }
+  }
   @media (max-width: 480px) {
     .st { width: 60px; }
     .sc { width: 40px; }
@@ -221,6 +244,15 @@
     .av.lg { width: 46px; height: 46px; font-size: 14px; }
     .searchbox .kbd { display: none; }
     .seg button { font-size: 12px; }
+  }
+  @media (max-width: 360px) {
+    .inner, .wrap { padding-left: 12px; padding-right: 12px; }
+    .sports { margin: 0 -12px; padding: 0 12px 12px; }
+    .seg button { padding: 7px 2px; gap: 4px; font-size: 11.5px; }
+    .seg button .c { display: none; }
+    .tb-row select { width: 42%; }
+    .st { width: 54px; }
+    .teams { padding: 9px 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before { animation: none !important; transition: none !important; }
@@ -516,7 +548,7 @@ function build() {
         <span class="db-title" id="db-title"></span>
         <button class="iconbtn" id="share" aria-label="Share match">Share</button>
       </div>`;
-    app.innerHTML = `<div id="sb"></div><div id="video"></div><div id="content"></div>`;
+    app.innerHTML = `<div class="detail"><div><div id="sb"></div><div id="video"></div></div><aside id="content"></aside></div>`;
     $("#share").onclick = shareMatch;
     window.scrollTo(0, 0);
   } else {
@@ -737,6 +769,7 @@ function renderList() {
     sig += k + (isCol ? "-" : "+") + (pinned.has(k) ? "*" : "") + liveN + ":" + ms.map(m => m.id).join(",") + "|";
   }
   const remaining = arr.length - shown - [...groups.entries()].filter(([k]) => collapsed.has(k) && !filters.q).reduce((n, [, g]) => n + g.ms.length, 0);
+  html = `<div class="cols">${html}</div>`;
   if (shown >= limit && remaining > 0) html += `<button class="more">Show ${Math.min(LIMIT_STEP, remaining)} more · ${remaining} left</button>`;
   sig += "#" + remaining;
 
@@ -903,7 +936,7 @@ async function loadVideo(id) {
       `<button data-i="${i}" class="${i === 0 ? "on" : ""}">Source ${i + 1}</button>`
     ).join("") + '<span class="hint">Not loading? Try another source</span></div>';
   }
-  box.innerHTML = picker + '<div class="frame"><iframe src="' + videoUrl(id, 0) + '" allow="autoplay; fullscreen" allowfullscreen scrolling="no" title="Live video"></iframe></div>';
+  box.innerHTML = picker + '<div class="frame-wrap"><div class="frame"><iframe src="' + videoUrl(id, 0) + '" allow="autoplay; fullscreen" allowfullscreen scrolling="no" title="Live video"></iframe></div></div>';
   box.querySelectorAll(".picker button").forEach(btn => {
     btn.onclick = () => {
       box.querySelectorAll(".picker button").forEach(b => b.classList.remove("on"));
@@ -953,13 +986,22 @@ document.addEventListener("keydown", e => {
   if (e.key === "/" && !typing && !isDetail()) { e.preventDefault(); const q = $("#f-q"); if (q) q.focus(); }
   else if (e.key === "Escape" && isDetail() && !typing) location.hash = "#/";
 });
+// small screens: hide header on scroll down, show on scroll up
+let lastY = 0;
+const smallMQ = matchMedia("(max-width: 899px), (max-height: 520px)");
+window.addEventListener("scroll", () => {
+  const y = window.scrollY, h = document.querySelector("header");
+  if (smallMQ.matches && y > lastY + 6 && y > 200 && !h.contains(document.activeElement)) h.classList.add("hide");
+  else if (y < lastY - 6 || y < 200 || !smallMQ.matches) h.classList.remove("hide");
+  lastY = y;
+}, { passive: true });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
 
 window.addEventListener("hashchange", render);
 render();
 loadStatuses();
 poll();
-setInterval(poll, POLL);
+setInterval(() => { if (!document.hidden) poll(); }, POLL); // no requests while tab is in background
 setInterval(renderConn, 1000);
 </script>
 </body>
