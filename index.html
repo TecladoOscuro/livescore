@@ -172,6 +172,9 @@ const API = "https://api-a-c7818b61-600.sptpub.com";
 const POLL = 8000;
 const RINDLE_BASE = "https://start3.sptpub.com/rindles.html?authorized=true&brandId=" + BRAND + "&parent=duel.com&parent=start3.sptpub.com";
 
+// Curated popular sports, in display order. Soccer first.
+const SPORTS_ORDER = ["1", "2", "5", "40", "3", "4", "117", "10", "9", "21", "12", "59", "23", "6", "17", "70", "131", "20", "22", "19", "29"];
+
 let statusText = {};
 let sportNames = {};            // sport_id -> name
 let matches = {};               // id -> clean match
@@ -255,17 +258,15 @@ function sorted() {
 }
 
 function renderSports() {
-  const ids = Object.keys(sportNames);
-  const key = ids.sort().join("|");
+  const ids = SPORTS_ORDER.filter(id => sportNames[id]);
+  const key = ids.join("|");
   if (key === sportsKey) return;
   sportsKey = key;
-  // Soccer first, then alphabetical
-  const ordered = ["1", ...ids.filter(i => i !== "1").sort((a, b) => (sportNames[a] || "").localeCompare(sportNames[b] || ""))];
   const el = document.getElementById("sports");
   const liveCount = {};
   for (const m of Object.values(matches)) if (m.is_live) liveCount[m.sport_id] = (liveCount[m.sport_id] || 0) + 1;
-  el.innerHTML = ordered.map(id => {
-    const name = sportNames[id] || id;
+  el.innerHTML = ids.map(id => {
+    const name = sportNames[id];
     const n = liveCount[id] ? `<span class="n">${liveCount[id]}</span>` : "";
     return `<button class="pill ${filters.sport === id ? "on" : ""}" data-sport="${id}">${name}${n}</button>`;
   }).join("");
