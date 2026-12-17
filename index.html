@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<title>Livescore</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e14;
+    --panel: #12161f;
+    --panel-2: #181e2a;
+    --border: #232b3b;
+    --text: #eef2f8;
+    --muted: #8b95a7;
+    --accent: #2dd4a7;
+    --live: #ff4d5e;
+    --gold: #f5c451;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 14, 20, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 20px 10px;
+    font-size: 20px; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .sports {
+    display: flex; gap: 8px; overflow-x: auto; padding: 0 20px 12px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .sports::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto; border: 1px solid var(--border); background: var(--panel);
+    color: var(--muted); border-radius: 999px; padding: 7px 15px;
+    font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: all .15s ease;
+  }
+  .pill:hover { color: var(--text); border-color: #354056; }
+  .pill.on { background: var(--accent); color: #04150f; border-color: var(--accent); }
+  .pill .n { opacity: .6; font-weight: 700; margin-left: 5px; }
+  .pill.on .n { opacity: .8; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 40px; }
+  .filters {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding: 14px 0 4px; position: sticky; top: 98px; z-index: 10;
+    background: linear-gradient(var(--bg) 82%, transparent);
+  }
+  .filters input[type=search] {
+    flex: 1; min-width: 150px; background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 14px;
+  }
+  .filters input[type=search]:focus { outline: none; border-color: var(--accent); }
+  .filters select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px; font-size: 13px; max-width: 180px;
+  }
+  .filters label {
+    display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted);
+    white-space: nowrap; cursor: pointer; user-select: none; padding: 0 4px;
+  }
+  .filters input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
+  .count { color: var(--muted); font-size: 12px; padding: 6px 2px 10px; }
+
+  .section { margin-top: 18px; }
+  .section-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em; margin: 0 2px 8px;
+  }
+  .section-head::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  .card {
+    display: flex; align-items: stretch; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px;
+    cursor: pointer; overflow: hidden; transition: border-color .15s, transform .1s;
+  }
+  .card:hover { border-color: #354056; }
+  .card:active { transform: scale(0.995); }
+  .time {
+    width: 62px; flex: 0 0 auto; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 5px;
+    border-right: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    background: var(--panel-2);
+  }
+  .time .clock { font-size: 13px; font-weight: 700; color: var(--live); }
+  .time .live-tag { font-size: 9px; font-weight: 800; letter-spacing: .08em; color: var(--live); }
+  .teams { flex: 1; min-width: 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .abbr {
+    width: 26px; height: 26px; flex: 0 0 auto; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; letter-spacing: .02em;
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row.winner .name { color: var(--text); }
+  .scores {
+    flex: 0 0 auto; width: 56px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    border-left: 1px solid var(--border); padding: 10px 0;
+  }
+  .scores .s { font-size: 16px; font-weight: 800; line-height: 1; }
+  .scores .s.dim { color: var(--muted); font-weight: 600; }
+  .empty { padding: 60px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+
+  /* detail */
+  a.back { color: var(--muted); text-decoration: none; font-size: 13px; display: inline-block; margin: 14px 0 0; }
+  a.back:hover { color: var(--text); }
+  #video { margin-top: 12px; }
+  .frame { position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+  .no-video { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 28px; text-align: center; color: var(--muted); font-size: 13px; }
+  .picker { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .picker button { background: var(--panel); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 12px; }
+  .picker button.on { color: var(--text); border-color: var(--accent); }
+
+  .head2 { margin-top: 18px; }
+  .head2 .lname { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  .scoreboard {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--border); border-radius: 16px; padding: 22px 18px; margin-top: 12px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .sb-teams { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sb-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }
+  .sb-team .abbr { width: 44px; height: 44px; font-size: 14px; border-radius: 12px; }
+  .sb-team .name { font-size: 15px; font-weight: 700; }
+  .sb-score { flex: 0 0 auto; font-size: 40px; font-weight: 900; letter-spacing: -0.02em; }
+  .sb-score .vs { color: var(--muted); font-size: 22px; font-weight: 700; }
+  .sb-status { text-align: center; font-size: 13px; }
+  .sb-status .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--live); margin-right: 6px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .stats { margin-top: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 6px 16px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .val { font-weight: 800; width: 40px; text-align: center; }
+  .stat-row .lab { color: var(--muted); font-size: 12px; }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 480px) {
+    .time { width: 50px; }
+    .scores { width: 46px; }
+    .sb-score { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span> Livescore</div>
+  <div class="sports" id="sports"></div>
+</header>
+<div class="wrap" id="app"><div class="empty">Loading…</div></div>
+<script>
+const BRAND = "2482975601191952386";
+const API = "https://api-a-c7818b61-600.sptpub.com";
+const POLL = 8000;
+const RINDLE_BASE = "https://start3.sptpub.com/rindles.html?authorized=true&brandId=" + BRAND + "&parent=duel.com&parent=start3.sptpub.com";
+
+let statusText = {};
+let sportNames = {};            // sport_id -> name
+let matches = {};               // id -> clean match
+const rindlesCache = {};        // id -> { ts, urls }
+let currentRoute = "";
+let videoReady = false;
+let sportsKey = "";
+const filters = { sport: "1", q: "", liveOnly: false, league: "", country: "" };
+
+async function fetchJSON(url) {
+  const res = await fetch(url, { headers: { "Accept": "*/*" } });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function loadStatuses() {
+  try {
+    const d = await fetchJSON(API + "/api/v1/descriptions/statuses/en");
+    statusText = Object.fromEntries(Object.entries(d).map(([k, v]) => [String(k), v]));
+  } catch (e) { console.warn("statuses", e); }
+}
+
+async function fetchFeed(prefix) {
+  const boot = await fetchJSON(API + prefix + "/0");
+  const v = boot.version || 0;
+  return fetchJSON(API + prefix + "/" + v);
+}
+
+function cleanEvent(eid, ev, tournaments, categories, isLive) {
+  const desc = ev.desc || {};
+  const comps = desc.competitors || [];
+  const home = comps[0] || {}, away = comps[1] || {};
+  const t = tournaments[desc.tournament] || {};
+  const c = categories[desc.category] || {};
+  const st = ev.state || {}, sc = ev.score;
+  const ms = st.match_status;
+  return {
+    id: eid, slug: desc.slug, scheduled: desc.scheduled,
+    sport_id: desc.sport, sport: sportNames[desc.sport] || desc.sport,
+    country: c.name, league: t.name,
+    home: home.name, away: away.name,
+    home_abbr: home.abbreviation || "", away_abbr: away.abbreviation || "",
+    is_live: isLive, match_status: ms,
+    status_text: statusText[String(ms)] || "Scheduled",
+    clock: st.clock,
+    score: sc ? { home: sc.home_score, away: sc.away_score } : null,
+    statistics: sc ? sc.statistics : null,
+  };
+}
+
+async function poll() {
+  try {
+    const live = await fetchFeed("/api/v5/live/brand/" + BRAND + "/en");
+    const pre = await fetchFeed("/api/v5/prematch/brand/" + BRAND + "/en");
+    sportNames = {};
+    for (const [id, s] of Object.entries(Object.assign({}, pre.sports, live.sports))) {
+      sportNames[id] = s && s.name ? s.name : String(id);
+    }
+    const fresh = {};
+    for (const [eid, ev] of Object.entries(pre.events || {})) {
+      const m = cleanEvent(eid, ev, pre.tournaments || {}, pre.categories || {}, false);
+      if (m) fresh[eid] = m;
+    }
+    for (const [eid, ev] of Object.entries(live.events || {})) {
+      const m = cleanEvent(eid, ev, live.tournaments || {}, live.categories || {}, true);
+      if (m) fresh[eid] = m; // live overrides prematch
+    }
+    matches = fresh;
+  } catch (e) { console.warn("poll", e); }
+  refresh();
+}
+
+function fmtTime(m) {
+  if (m.is_live) return m.clock ? m.clock.match_time : m.status_text;
+  const d = new Date(m.scheduled * 1000);
+  return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function sorted() {
+  return Object.values(matches).sort((a, b) => (b.is_live - a.is_live) || (a.scheduled - b.scheduled));
+}
+
+function renderSports() {
+  const ids = Object.keys(sportNames);
+  const key = ids.sort().join("|");
+  if (key === sportsKey) return;
+  sportsKey = key;
+  // Soccer first, then alphabetical
+  const ordered = ["1", ...ids.filter(i => i !== "1").sort((a, b) => (sportNames[a] || "").localeCompare(sportNames[b] || ""))];
+  const el = document.getElementById("sports");
+  const liveCount = {};
+  for (const m of Object.values(matches)) if (m.is_live) liveCount[m.sport_id] = (liveCount[m.sport_id] || 0) + 1;
+  el.innerHTML = ordered.map(id => {
+    const name = sportNames[id] || id;
+    const n = liveCount[id] ? `<span class="n">${liveCount[id]}</span>` : "";
+    return `<button class="pill ${filters.sport === id ? "on" : ""}" data-sport="${id}">${name}${n}</button>`;
+  }).join("");
+  el.querySelectorAll(".pill").forEach(b => {
+    b.onclick = () => {
+      filters.sport = b.dataset.sport;
+      el.querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x === b));
+      if (currentRoute.startsWith("#/match/")) location.hash = "#/";
+      else renderList();
+    };
+  });
+}
+
+/* ---------- views ---------- */
+
+function build() {
+  const route = location.hash || "#/";
+  currentRoute = route;
+  videoReady = false;
+  const app = document.getElementById("app");
+  if (route.startsWith("#/match/")) {
+    app.innerHTML = `
+      <a class="back" href="#/">&larr; back</a>
+      <div id="video"></div>
+      <div id="content"></div>`;
+  } else {
+    app.innerHTML = `
+      <div class="filters">
+        <input id="f-q" type="search" placeholder="Search team…" autocomplete="off">
+        <label><input id="f-live" type="checkbox"> Live only</label>
+        <select id="f-league"><option value="">All leagues</option></select>
+        <select id="f-country"><option value="">All countries</option></select>
+      </div>
+      <div class="count" id="count"></div>
+      <div id="list"></div>`;
+    const q = document.getElementById("f-q");
+    const live = document.getElementById("f-live");
+    const league = document.getElementById("f-league");
+    const country = document.getElementById("f-country");
+    q.addEventListener("input", () => { filters.q = q.value; renderList(); });
+    live.addEventListener("change", () => { filters.liveOnly = live.checked; renderList(); });
+    league.addEventListener("change", () => { filters.league = league.value; renderList(); });
+    country.addEventListener("change", () => { filters.country = country.value; renderList(); });
+  }
+}
+
+function refresh() {
+  renderSports();
+  const route = location.hash || "#/";
+  if (route.startsWith("#/match/")) renderMatch(route.slice("#/match/".length));
+  else renderList();
+}
+
+function syncSelect(sel, values) {
+  const next = [...new Set(values.filter(Boolean))].sort().join("\u0001");
+  if (sel.getAttribute("data-options") === next) return;
+  const prev = sel.value;
+  sel.setAttribute("data-options", next);
+  const opts = next ? next.split("\u0001") : [];
+  sel.innerHTML = '<option value="">All</option>' + opts.map(v => `<option value="${v}">${v}</option>`).join('');
+  if (opts.includes(prev)) sel.value = prev;
+}
+
+function applyFilters(arr) {
+  const q = filters.q.trim().toLowerCase();
+  return arr.filter(m => {
+    if (filters.liveOnly && !m.is_live) return false;
+    if (filters.league && m.league !== filters.league) return false;
+    if (filters.country && m.country !== filters.country) return false;
+    if (q) {
+      const hay = ((m.home || "") + " " + (m.away || "") + " " + (m.league || "") + " " + (m.country || "")).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function teamRow(name, abbr, winner) {
+  return `<div class="row ${winner ? "winner" : ""}"><span class="abbr">${abbr || "·"}</span><span class="name">${name || "—"}</span></div>`;
+}
+
+function matchCard(m) {
+  const live = m.is_live;
+  const sc = m.score;
+  const hs = sc ? sc.home : null, as = sc ? sc.away : null;
+  const hWin = live && sc && +hs > +as, aWin = live && sc && +as > +hs;
+  const timeCell = live
+    ? `<div class="clock">${m.clock ? m.clock.match_time : ""}</div><div class="live-tag">LIVE</div>`
+    : `<div>${new Date(m.scheduled * 1000).toLocaleString([], { hour: "2-digit", minute: "2-digit" })}</div>`;
+  const scoreCell = live
+    ? `<div class="s">${hs ?? "–"}</div><div class="s">${as ?? "–"}</div>`
+    : `<div class="s dim">–</div><div class="s dim">–</div>`;
+  return `
+    <div class="card" onclick="location.hash='#/match/${m.id}'">
+      <div class="time">${timeCell}</div>
+      <div class="teams">
+        ${teamRow(m.home, m.home_abbr, hWin)}
+        ${teamRow(m.away, m.away_abbr, aWin)}
+      </div>
+      <div class="scores">${scoreCell}</div>
+    </div>`;
+}
+
+function renderList() {
+  const list = document.getElementById("list");
+  if (!list) return;
+  const all = sorted();
+  const bySport = filters.sport === "all" ? all : all.filter(m => m.sport_id === filters.sport);
+  syncSelect(document.getElementById("f-league"), bySport.map(m => m.league));
+  syncSelect(document.getElementById("f-country"), bySport.map(m => m.country));
+  const arr = applyFilters(bySport);
+  const count = document.getElementById("count");
+  if (count) count.textContent = arr.length + " of " + bySport.length + " matches";
+  if (!arr.length) { list.innerHTML = '<div class="empty">No matches match your filters</div>'; return; }
+
+  // group by league
+  const groups = new Map();
+  for (const m of arr) {
+    const key = (m.country || "?") + " · " + (m.league || "?");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(m);
+  }
+  let html = "";
+  for (const [league, ms] of groups) {
+    html += `<div class="section"><div class="section-head">${league}</div>` +
+      ms.map(matchCard).join("") + `</div>`;
+  }
+  list.innerHTML = html;
+}
+
+function statRow(label, home, away) {
+  if (home === undefined || home === null) return '';
+  return `<div class="stat-row"><span class="val">${home}</span><span class="lab">${label}</span><span class="val">${away}</span></div>`;
+}
+
+function renderMatch(id) {
+  const content = document.getElementById("content");
+  const m = matches[id];
+  if (!content) return;
+  if (!m) { content.innerHTML = '<p class="muted">Match not found (may have finished or feed rotated).</p>'; return; }
+  const stats = m.statistics || {};
+  const live = m.is_live;
+  const sc = m.score;
+  const hs = sc ? sc.home : null, as = sc ? sc.away : null;
+  const hWin = live && sc && +hs > +as, aWin = live && sc && +as > +hs;
+  content.innerHTML = `
+    <div class="head2">
+      <div class="lname">${m.country || ''} · ${m.league || ''} · ${m.sport}</div>
+    </div>
+    <div class="scoreboard">
+      <div class="sb-teams">
+        <div class="sb-team"><span class="abbr">${m.home_abbr || "·"}</span><span class="name">${m.home || "—"}</span></div>
+        <div class="sb-score">${live ? `<span>${hs ?? "–"}</span> <span>${as ?? "–"}</span>` : '<span class="vs">vs</span>'}</div>
+        <div class="sb-team"><span class="abbr">${m.away_abbr || "·"}</span><span class="name">${m.away || "—"}</span></div>
+      </div>
+      <div class="sb-status">${live ? '<span class="live-dot"></span>LIVE · ' + (m.clock ? m.clock.match_time : '') : m.status_text}</div>
+    </div>
+    <div class="stats">
+      ${statRow('Yellow cards', stats.yellow_cards && stats.yellow_cards.home, stats.yellow_cards && stats.yellow_cards.away)}
+      ${statRow('Red cards', stats.red_cards && stats.red_cards.home, stats.red_cards && stats.red_cards.away)}
+      ${statRow('Corners', stats.corners && stats.corners.home, stats.corners && stats.corners.away)}
+      ${!Object.keys(stats).length ? '<div class="stat-row"><span class="lab">No stats yet</span></div>' : ''}
+    </div>`;
+  if (live) loadVideo(id);
+}
+
+async function fetchRindles(id) {
+  const now = Date.now();
+  const c = rindlesCache[id];
+  if (c && now - c.ts < 60000) return c.urls;
+  try {
+    const d = await fetchJSON(API + "/api/v1/auth_rindles/brand/" + BRAND + "/" + id);
+    rindlesCache[id] = { ts: now, urls: Array.isArray(d) ? d : [] };
+  } catch (e) {
+    rindlesCache[id] = { ts: now, urls: [] };
+  }
+  return rindlesCache[id].urls;
+}
+
+function videoUrl(id, index) {
+  return RINDLE_BASE + "&currentRindleIndex=" + index + "&eventId=" + id;
+}
+
+async function loadVideo(id) {
+  if (videoReady) return;
+  const box = document.getElementById("video");
+  if (!box) return;
+  const streams = await fetchRindles(id);
+  if (!streams || !streams.length) {
+    box.innerHTML = '<div class="no-video">No live broadcast for this match.</div>';
+    return;
+  }
+  let picker = '';
+  if (streams.length > 1) {
+    picker = '<div class="picker">' + streams.map((s, i) =>
+      `<button data-i="${i}" class="${i === 0 ? 'on' : ''}">Source ${i + 1}</button>`
+    ).join('') + '</div>';
+  }
+  box.innerHTML = picker + '<div class="frame"><iframe src="' + videoUrl(id, 0) + '" allow="autoplay" allowfullscreen scrolling="no"></iframe></div>';
+  videoReady = true;
+  box.querySelectorAll('.picker button').forEach(btn => {
+    btn.onclick = () => {
+      box.querySelectorAll('.picker button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      box.querySelector('iframe').src = videoUrl(id, +btn.dataset.i);
+    };
+  });
+}
+
+function render() {
+  const route = location.hash || "#/";
+  if (route !== currentRoute) build();
+  refresh();
+}
+
+/* ---------- boot ---------- */
+
+window.addEventListener("hashchange", render);
+render();
+loadStatuses();
+poll();
+setInterval(poll, POLL);
+</script>
+</body>
+</html>
