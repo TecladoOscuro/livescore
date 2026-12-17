@@ -377,12 +377,12 @@ function cleanEvent(eid, ev, tournaments, categories) {
   const c = categories[desc.category] || {};
   const st = ev.state || {}, sc = ev.score;
   const ms = String(st.match_status ?? "");
+  if (desc.virtual) return null; // exclude esports / simulated ("(E)") matches
   if (DROP_STATUS.has(ms)) return null;
   const finished = FINISHED_STATUS.has(ms);
   const isLive = !finished && ms !== "" && !NOT_STARTED_STATUS.has(ms);
   return {
     id: eid, slug: desc.slug, scheduled: desc.scheduled,
-    virtual: !!desc.virtual,
     sport_id: desc.sport, sport: sportNames[desc.sport] || desc.sport,
     country: c.name, league: t.name,
     home: home.name, away: away.name,
@@ -905,7 +905,7 @@ function renderMatch(id) {
 
   const sbHtml = `
     <div class="scoreboard ${m.is_live ? "live" : ""}">
-      <div class="sb-meta">${sportIcon(m.sport)} ${esc(m.country || "")} · <b>${esc(m.league || "")}</b>${m.virtual ? '<span class="tag">VIRTUAL</span>' : ""}</div>
+      <div class="sb-meta">${sportIcon(m.sport)} ${esc(m.country || "")} · <b>${esc(m.league || "")}</b></div>
       <div class="sb-teams">
         <div class="sb-team ${hc}">${avatar(m.home, m.home_abbr, "lg")}<span class="sb-name">${esc(m.home || "—")}</span></div>
         <div class="sb-mid">${mid}${pill}</div>
