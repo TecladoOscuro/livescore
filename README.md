@@ -43,4 +43,4 @@ The whole site is a single static file: `index.html`.
 ## Notes
 
 - Personal-use project. Data and video belong to their respective providers (Duel / BetBy / SportPlayer). Not affiliated.
-- `server.py` is the legacy local Python version (optional, kept for reference). `index.html` is the current app.
+- For matches with no broadcast, the detail page links to YouTube/Twitch search as a manual fallback.
