@@ -233,11 +233,21 @@
     .searchbox { flex: 0 1 640px; max-width: 640px; }
     .tb-row select { width: 260px; max-width: none; }
     .cols { columns: 360px; column-gap: 24px; }
-    /* detail: main (scoreboard + video) | side (stats + info) */
-    .detail { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 20px; align-items: start; max-width: 1560px; margin: 0 auto; }
-    .detailbar { max-width: 1560px; margin: 0 auto; }
+    /* detail, full width (aligned with header):
+       no video  → [scoreboard | stats+info]
+       with video → [video (big, top-left) | scoreboard + stats + info] */
+    .detail { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 520px); grid-template-areas: "sb side" "video side"; grid-template-rows: auto 1fr; gap: 12px 20px; align-items: start; margin-top: 12px; }
+    .detail #sb { grid-area: sb; }
+    .detail #video { grid-area: video; margin-top: 0; }
+    .detail #content { grid-area: side; }
+    .detail .scoreboard, .detail #content > .card2:first-child { margin-top: 0; }
+    .detail:has(.frame) { grid-template-areas: "video sb" "video side"; }
+    .detail:has(.frame) .sb-score { font-size: 46px; }
+    .detail:has(.frame) .av.lg { width: 48px; height: 48px; font-size: 14px; }
+    .frame-wrap { max-width: max(320px, calc((100svh - 210px) * 16 / 9)); }
     .detailbar .db-title { font-size: 14px; }
     .sb-score { font-size: 56px; }
+    .sb-teams { max-width: 860px; margin: 0 auto; width: 100%; }
   }
   @media (min-width: 1400px) {
     .cols { columns: 400px; column-gap: 26px; }
@@ -565,9 +575,13 @@ function renderConn() {
 /* ---------- sports bar ---------- */
 
 function renderSports() {
-  const ids = SPORTS_ORDER.filter(id => sportNames[id]);
-  const liveCount = {};
-  for (const m of Object.values(matches)) if (m.is_live) liveCount[m.sport_id] = (liveCount[m.sport_id] || 0) + 1;
+  const liveCount = {}, anyCount = {};
+  for (const m of Object.values(matches)) {
+    anyCount[m.sport_id] = (anyCount[m.sport_id] || 0) + 1;
+    if (m.is_live) liveCount[m.sport_id] = (liveCount[m.sport_id] || 0) + 1;
+  }
+  // only sports that still have matches (virtual/esports events are filtered out)
+  const ids = SPORTS_ORDER.filter(id => sportNames[id] && (anyCount[id] || id === filters.sport));
   const key = ids.map(id => id + ":" + (liveCount[id] || 0)).join("|") + "#" + filters.sport;
   if (key === sportsKey) return;
   sportsKey = key;
@@ -612,7 +626,7 @@ function build() {
         <span class="db-title" id="db-title"></span>
         <button class="iconbtn" id="share" aria-label="Share match">Share</button>
       </div>`;
-    app.innerHTML = `<div class="detail"><div><div id="sb"></div><div id="video"></div></div><aside id="content"></aside></div>`;
+    app.innerHTML = `<div class="detail"><div id="sb"></div><div id="video"></div><aside id="content"></aside></div>`;
     $("#share").onclick = shareMatch;
     window.scrollTo(0, 0);
   } else {
