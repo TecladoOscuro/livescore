@@ -219,9 +219,9 @@
   header { transition: transform .25s ease; }
   header.hide { transform: translateY(-100%); }
   @media (min-width: 700px) {
-    .inner, .wrap { max-width: 1480px; padding-left: 28px; padding-right: 28px; }
+    .inner, .wrap { max-width: none; padding-left: 28px; padding-right: 28px; }
     .sports { margin: 0 -28px; padding: 0 28px 12px; scroll-padding-inline: 28px; }
-    /* list: leagues flow into columns (masonry-like) */
+    /* list: leagues flow into columns (masonry-like), filling the window */
     .cols { columns: 330px; column-gap: 20px; }
     .cols .section { break-inside: avoid; display: inline-block; width: 100%; margin-top: 0; padding-top: 16px; }
   }
@@ -229,13 +229,21 @@
     .toolbar { flex-direction: row; align-items: center; }
     .seg { flex: 0 0 auto; }
     .seg button { padding: 7px 16px; }
-    .tb-row { flex: 1; }
+    .tb-row { flex: 1; justify-content: flex-end; }
+    .searchbox { flex: 0 1 640px; max-width: 640px; }
     .tb-row select { width: 260px; max-width: none; }
     .cols { columns: 360px; column-gap: 24px; }
     /* detail: main (scoreboard + video) | side (stats + info) */
-    .detail { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+    .detail { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 20px; align-items: start; max-width: 1560px; margin: 0 auto; }
+    .detailbar { max-width: 1560px; margin: 0 auto; }
     .detailbar .db-title { font-size: 14px; }
     .sb-score { font-size: 56px; }
+  }
+  @media (min-width: 1400px) {
+    .cols { columns: 400px; column-gap: 26px; }
+  }
+  @media (min-width: 1800px) {
+    .cols { columns: 430px; column-gap: 28px; }
   }
   @media (max-width: 480px) {
     .st { width: 60px; }
