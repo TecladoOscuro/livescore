@@ -273,8 +273,14 @@
 <main class="wrap" id="app"></main>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const BRAND = "2482975601191952386";
-const API = "https://api-a-c7818b61-600.sptpub.com";
+const BRAND = "2482975601191952386"; // primary brand (duel), also used for the player embed
+// Same platform (sptpub/BetBy, cluster c7818b61): shared data and event ids.
+// Multiple API hosts for redundancy — if one fails, the next is used.
+const SOURCES = [
+  { host: "api-a-c7818b61-600.sptpub.com", brand: "2482975601191952386", label: "duel" },
+  { host: "api-k-c7818b61-623.sptpub.com", brand: "2103509236163162112", label: "bcgame" },
+  { host: "api-g-c7818b61-607.sptpub.com", brand: "2392759269461204992", label: "solcasino" },
+];
 const RINDLE_BASE = "https://start3.sptpub.com/rindles.html?authorized=true&brandId=" + BRAND + "&parent=duel.com&parent=start3.sptpub.com";
 const LIMIT_STEP = 100;
 
@@ -316,6 +322,7 @@ let currentRoute = null;
 let videoState = { id: null, status: "none" };
 let sportsKey = "";
 let prefetching = false;
+let activeSrc = 0; // SOURCES index currently in use
 let limit = LIMIT_STEP;
 let listSig = "";
 const cardCache = {};
@@ -332,22 +339,34 @@ async function fetchJSON(url) {
 }
 
 async function loadStatuses() {
-  try {
-    const d = await fetchJSON(API + "/api/v1/descriptions/statuses/en");
-    statusText = Object.fromEntries(Object.entries(d).map(([k, v]) => [String(k), v]));
-  } catch (e) { console.warn("statuses", e); }
+  for (let i = 0; i < SOURCES.length; i++) {
+    try {
+      const d = await fetchJSON("https://" + SOURCES[i].host + "/api/v1/descriptions/statuses/en");
+      statusText = Object.fromEntries(Object.entries(d).map(([k, v]) => [String(k), v]));
+      return;
+    } catch (e) { /* next source */ }
+  }
+  console.warn("statuses: all sources failed");
 }
 
 // Feed = tiny "/0" version check (~2 KB) + full snapshot at "/<version>" (CDN-cached, shared by all users).
 // The full snapshot is only downloaded when the version actually changed.
 const feeds = { live: { v: null, data: null, at: 0 }, pre: { v: null, data: null, at: 0 } };
-async function getFeed(key, prefix) {
+async function getFeed(key, kind) {
   const f = feeds[key];
-  const boot = await fetchJSON(API + prefix + "/0");
-  const v = boot.version || 0;
-  if (!f.data || f.v !== v) { f.data = await fetchJSON(API + prefix + "/" + v); f.v = v; }
-  f.at = Date.now();
-  return f.data;
+  for (let i = 0; i < SOURCES.length; i++) {
+    const s = SOURCES[i];
+    try {
+      const base = "https://" + s.host + "/api/v5/" + kind + "/brand/" + s.brand + "/en";
+      const boot = await fetchJSON(base + "/0");
+      const v = boot.version || 0;
+      if (!f.data || f.v !== v) { f.data = await fetchJSON(base + "/" + v); f.v = v; }
+      f.at = Date.now();
+      activeSrc = i;
+      return f.data;
+    } catch (e) { /* next source */ }
+  }
+  throw new Error("all feed sources failed");
 }
 
 function cleanEvent(eid, ev, tournaments, categories) {
@@ -414,8 +433,8 @@ async function poll() {
   try {
     const needPre = !feeds.pre.data || Date.now() - feeds.pre.at >= PRE_EVERY;
     const [live, pre] = await Promise.all([
-      getFeed("live", "/api/v5/live/brand/" + BRAND + "/en"),
-      needPre ? getFeed("pre", "/api/v5/prematch/brand/" + BRAND + "/en") : feeds.pre.data,
+      getFeed("live", "live"),
+      needPre ? getFeed("pre", "prematch") : feeds.pre.data,
     ]);
     sportNames = {};
     for (const [id, s] of Object.entries(Object.assign({}, pre.sports, live.sports))) {
@@ -531,7 +550,8 @@ function renderConn() {
   if (!lastOk) { el.className = "conn"; txt.textContent = "Connecting…"; return; }
   const s = Math.max(0, Math.round((Date.now() - lastOk) / 1000));
   el.className = "conn ok";
-  txt.textContent = s < 3 ? "Updated now" : `Updated ${s}s ago`;
+  const via = activeSrc > 0 ? ` · via ${SOURCES[activeSrc].label}` : "";
+  txt.textContent = (s < 3 ? "Updated now" : `Updated ${s}s ago`) + via;
 }
 
 /* ---------- sports bar ---------- */
@@ -927,13 +947,16 @@ async function fetchRindles(id) {
   const now = Date.now();
   const c = rindlesCache[id];
   if (c && now - c.ts < c.ttl) return c.urls;
-  let urls;
-  try {
-    const d = await fetchJSON(API + "/api/v1/auth_rindles/brand/" + BRAND + "/" + id);
-    urls = Array.isArray(d) ? d : [];
-  } catch (e) {
-    urls = [];
+  let urls = null;
+  for (let i = 0; i < SOURCES.length; i++) {
+    const s = SOURCES[i];
+    try {
+      const d = await fetchJSON("https://" + s.host + "/api/v1/auth_rindles/brand/" + s.brand + "/" + id);
+      urls = Array.isArray(d) ? d : [];
+      break;
+    } catch (e) { /* next source */ }
   }
+  if (urls === null) urls = [];
   rindlesCache[id] = { ts: now, urls, ttl: urls.length ? 300000 : 90000 };
   return urls;
 }
