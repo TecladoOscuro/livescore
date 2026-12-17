@@ -275,7 +275,6 @@
 <script>
 const BRAND = "2482975601191952386";
 const API = "https://api-a-c7818b61-600.sptpub.com";
-const POLL = 8000;
 const RINDLE_BASE = "https://start3.sptpub.com/rindles.html?authorized=true&brandId=" + BRAND + "&parent=duel.com&parent=start3.sptpub.com";
 const LIMIT_STEP = 100;
 
@@ -339,10 +338,16 @@ async function loadStatuses() {
   } catch (e) { console.warn("statuses", e); }
 }
 
-async function fetchFeed(prefix) {
+// Feed = tiny "/0" version check (~2 KB) + full snapshot at "/<version>" (CDN-cached, shared by all users).
+// The full snapshot is only downloaded when the version actually changed.
+const feeds = { live: { v: null, data: null, at: 0 }, pre: { v: null, data: null, at: 0 } };
+async function getFeed(key, prefix) {
+  const f = feeds[key];
   const boot = await fetchJSON(API + prefix + "/0");
   const v = boot.version || 0;
-  return fetchJSON(API + prefix + "/" + v);
+  if (!f.data || f.v !== v) { f.data = await fetchJSON(API + prefix + "/" + v); f.v = v; }
+  f.at = Date.now();
+  return f.data;
 }
 
 function cleanEvent(eid, ev, tournaments, categories) {
@@ -382,11 +387,35 @@ function trackScores() {
   }
 }
 
+/* ---------- polling: adaptive, low-footprint ----------
+   live feed (scores, ~60 KB): every 10 s while the user is active, 30 s when idle
+   prematch feed (schedule, ~450 KB): at most once per 60 s, and only if its version changed
+   tab hidden: no requests at all · errors: exponential backoff up to 2 min, with jitter */
+const LIVE_EVERY = 10000, IDLE_EVERY = 30000, PRE_EVERY = 60000, IDLE_AFTER = 180000, MAX_BACKOFF = 120000;
+let failures = 0, lastActive = Date.now(), pollTimer = null, nextPollAt = 0, polling = false;
+
+function nextDelay() {
+  const jitter = Math.random() * 2000 - 1000;
+  if (failures) return Math.min(MAX_BACKOFF, LIVE_EVERY * 2 ** failures) + jitter;
+  return (Date.now() - lastActive > IDLE_AFTER ? IDLE_EVERY : LIVE_EVERY) + jitter;
+}
+function schedule() {
+  clearTimeout(pollTimer);
+  if (document.hidden) { nextPollAt = 0; return; }
+  const d = nextDelay();
+  nextPollAt = Date.now() + d;
+  pollTimer = setTimeout(poll, d);
+}
+
 async function poll() {
+  if (polling) return;
+  polling = true;
+  clearTimeout(pollTimer);
   try {
+    const needPre = !feeds.pre.data || Date.now() - feeds.pre.at >= PRE_EVERY;
     const [live, pre] = await Promise.all([
-      fetchFeed("/api/v5/live/brand/" + BRAND + "/en"),
-      fetchFeed("/api/v5/prematch/brand/" + BRAND + "/en"),
+      getFeed("live", "/api/v5/live/brand/" + BRAND + "/en"),
+      needPre ? getFeed("pre", "/api/v5/prematch/brand/" + BRAND + "/en") : feeds.pre.data,
     ]);
     sportNames = {};
     for (const [id, s] of Object.entries(Object.assign({}, pre.sports, live.sports))) {
@@ -404,11 +433,13 @@ async function poll() {
     matches = fresh;
     trackScores();
     loaded = true;
-    lastOk = Date.now(); lastErr = false;
+    lastOk = Date.now(); lastErr = false; failures = 0;
   } catch (e) {
     console.warn("poll", e);
-    lastErr = true;
+    lastErr = true; failures++;
   }
+  polling = false;
+  schedule();
   renderConn();
   refresh();
   prefetchStreams();
@@ -491,7 +522,12 @@ function toast(msg) {
 function renderConn() {
   const el = $("#conn"), txt = $("#conn-text");
   if (!el) return;
-  if (lastErr) { el.className = "conn err"; txt.textContent = lastOk ? "Offline · retrying" : "Can't reach feed"; return; }
+  if (lastErr) {
+    const r = nextPollAt ? Math.max(0, Math.ceil((nextPollAt - Date.now()) / 1000)) : 0;
+    el.className = "conn err";
+    txt.textContent = (lastOk ? "Offline" : "Can't reach feed") + (r ? ` · retry in ${r}s` : " · retrying");
+    return;
+  }
   if (!lastOk) { el.className = "conn"; txt.textContent = "Connecting…"; return; }
   const s = Math.max(0, Math.round((Date.now() - lastOk) / 1000));
   el.className = "conn ok";
@@ -898,7 +934,7 @@ async function fetchRindles(id) {
   } catch (e) {
     urls = [];
   }
-  rindlesCache[id] = { ts: now, urls, ttl: urls.length ? 120000 : 15000 };
+  rindlesCache[id] = { ts: now, urls, ttl: urls.length ? 300000 : 90000 };
   return urls;
 }
 
@@ -958,13 +994,14 @@ async function prefetchStreams() {
   if (prefetching) return;
   prefetching = true;
   try {
-    const live = sorted().filter(m => m.is_live && m.sport_id === filters.sport);
+    // one check per live match (result kept for the session), only for the sport on screen, max 40, spaced out
+    const live = sorted().filter(m => m.is_live && m.sport_id === filters.sport && streamFlags[m.id] === undefined).slice(0, 40);
     for (const m of live) {
-      if (streamFlags[m.id] !== undefined) continue;
+      if (document.hidden || isDetail()) break;
       const urls = await fetchRindles(m.id);
       streamFlags[m.id] = urls.length > 0;
       if (streamFlags[m.id] && !isDetail()) renderList();
-      await sleep(350);
+      await sleep(700);
     }
   } catch (e) { /* ignore */ }
   prefetching = false;
@@ -995,13 +1032,25 @@ window.addEventListener("scroll", () => {
   else if (y < lastY - 6 || y < 200 || !smallMQ.matches) h.classList.remove("hide");
   lastY = y;
 }, { passive: true });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+// tab hidden → stop polling; visible again → refresh now if data is stale
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { clearTimeout(pollTimer); nextPollAt = 0; }
+  else if (Date.now() - lastOk > LIVE_EVERY) poll();
+  else schedule();
+});
+// user activity: leaving idle mode refreshes immediately
+const markActive = () => {
+  const wasIdle = Date.now() - lastActive > IDLE_AFTER;
+  lastActive = Date.now();
+  if (wasIdle && !failures && !document.hidden && Date.now() - lastOk > LIVE_EVERY) poll();
+};
+["pointerdown", "keydown", "scroll", "touchstart"].forEach(ev => window.addEventListener(ev, markActive, { passive: true }));
+window.addEventListener("online", () => { failures = 0; poll(); });
 
 window.addEventListener("hashchange", render);
 render();
 loadStatuses();
 poll();
-setInterval(() => { if (!document.hidden) poll(); }, POLL); // no requests while tab is in background
 setInterval(renderConn, 1000);
 </script>
 </body>
