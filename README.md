@@ -39,15 +39,7 @@ Note: stream *availability* is identical across brands (one shared data layer). 
 
 ## Run locally
 
-No build step. Serve the folder:
-
-```bash
-python3 -m http.server 8765
-```
-
-Then open http://127.0.0.1:8765/
-
-Opening `index.html` directly (`file://`) also works.
+No build step — it's a single static file. Open `index.html` directly in a browser, or serve the folder with any static server (e.g. `npx serve`).
 
 ## Deploy (GitHub Pages)
 

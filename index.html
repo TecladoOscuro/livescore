@@ -1017,7 +1017,7 @@ async function loadVideo(id) {
       `<button data-i="${i}" class="${i === 0 ? "on" : ""}">Source ${i + 1}</button>`
     ).join("") + '<span class="hint">Not loading? Try another source</span></div>';
   }
-  box.innerHTML = picker + '<div class="frame-wrap"><div class="frame"><iframe src="' + videoUrl(id, 0) + '" allow="autoplay; fullscreen" allowfullscreen scrolling="no" title="Live video"></iframe></div></div>';
+  box.innerHTML = picker + '<div class="frame-wrap"><div class="frame"><iframe src="' + videoUrl(id, 0) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen scrolling="no" title="Live video"></iframe></div></div>';
   box.querySelectorAll(".picker button").forEach(btn => {
     btn.onclick = () => {
       box.querySelectorAll(".picker button").forEach(b => b.classList.remove("on"));
