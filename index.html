@@ -80,8 +80,56 @@
   .searchbox .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: var(--panel-3); border: none; color: var(--muted); width: 22px; height: 22px; border-radius: 50%; font-size: 14px; line-height: 1; cursor: pointer; display: none; }
   .searchbox.has .clear { display: block; }
   .searchbox.has .kbd { display: none; }
-  .tb-row select { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; font-size: 13px; width: 38%; max-width: 230px; min-width: 0; }
-  .tb-row select.set { border-color: var(--accent); color: var(--accent); }
+  .lgbtn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 0 13px; min-height: 38px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .lgbtn:hover { border-color: var(--border-2); }
+  .lgbtn .n { font-size: 11px; font-weight: 800; background: var(--accent); color: var(--bg); border-radius: 999px; padding: 1px 7px; line-height: 16px; }
+  .lgbtn .n:empty { display: none; }
+
+  /* quick filters: combinable chips + day strip */
+  .strip { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 8px 16px 0; scroll-padding-inline: 16px; }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip:empty { display: none; }
+  .chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--border); background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; }
+  .chip:hover { color: var(--text); border-color: var(--border-2); }
+  .chip .c { font-size: 11px; font-weight: 700; color: var(--faint); }
+  .chip[aria-pressed=true] { background: rgba(45,212,167,.13); border-color: rgba(45,212,167,.55); color: var(--accent); }
+  .chip[aria-pressed=true] .c { color: inherit; opacity: .75; }
+  .chip:disabled { opacity: .45; cursor: default; }
+  .days .chip { border-color: transparent; background: var(--panel); }
+  .days .chip[aria-pressed=true] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .dayh { margin: 22px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 17px; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
+  .dayh span { font-size: 12px; font-weight: 600; color: var(--faint); letter-spacing: 0; }
+
+  /* league picker */
+  .sheet { border: 1px solid var(--border-2); background: var(--bg); color: var(--text); padding: 0; width: min(860px, calc(100vw - 48px)); max-width: none; height: min(760px, calc(100dvh - 64px)); max-height: none; border-radius: 20px; overflow: hidden; }
+  .sheet[open] { display: flex; flex-direction: column; animation: sheetin .2s ease-out; }
+  .sheet::backdrop { background: rgba(4,6,10,.7); }
+  @keyframes sheetin { from { transform: translateY(24px); opacity: 0; } }
+  .sheet-h { flex: 0 0 auto; padding: 16px 18px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+  .sheet-t { display: flex; align-items: center; gap: 10px; }
+  .sheet-t h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.01em; flex: 1; }
+  .sheet-x { background: var(--panel-2); border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--muted); cursor: pointer; }
+  .sheet-x:hover { color: var(--text); }
+  .sheet .searchbox { flex: 0 0 auto; max-width: none; }
+  .sheet-b { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 18px; }
+  .sheet-b h3 { position: sticky; top: 0; z-index: 1; margin: 0 -18px; padding: 14px 18px 8px; background: var(--bg); font-size: 13px; font-weight: 700; color: var(--muted); }
+  .ctry { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; padding: 9px 0; border-top: 1px solid var(--border); }
+  .sheet-b h3 + .ctry { border-top: none; }
+  .ctry-n { justify-self: start; align-self: start; background: none; border: none; padding: 8px 0; text-align: left; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .ctry-n small { display: block; font-size: 11px; font-weight: 600; color: var(--faint); margin-top: 1px; }
+  .ctry-n:hover small { color: var(--accent); }
+  .lgs { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; min-width: 0; }
+  .lgs .chip { white-space: normal; text-align: left; padding: 6px 12px; }
+  .sheet-f { flex: 0 0 auto; display: flex; gap: 10px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--panel); }
+  .sheet-f button { min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid var(--border-2); background: none; padding: 0 18px; }
+  .sheet-f .go { flex: 1; background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .sheet-none { padding: 40px 0; text-align: center; color: var(--muted); font-size: 14px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 640px) {
+    .sheet { width: 100vw; height: 90dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
+    .ctry { grid-template-columns: 1fr; gap: 2px; padding: 8px 0 12px; }
+    .ctry-n { display: flex; align-items: baseline; justify-content: space-between; width: 100%; }
+  }
 
   .detailbar { display: flex; align-items: center; gap: 10px; padding: 0 0 12px; }
   .backbtn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px 8px 10px; font-size: 13px; font-weight: 600; color: var(--text); }
@@ -221,6 +269,7 @@
   @media (min-width: 700px) {
     .inner, .wrap { max-width: none; padding-left: 28px; padding-right: 28px; }
     .sports { margin: 0 -28px; padding: 0 28px 12px; scroll-padding-inline: 28px; }
+    .strip { margin: 0 -28px; padding: 10px 28px 0; scroll-padding-inline: 28px; }
     /* list: leagues flow into columns (masonry-like), filling the window */
     .cols { columns: 330px; column-gap: 20px; }
     .cols .section { break-inside: avoid; display: inline-block; width: 100%; margin-top: 0; padding-top: 16px; }
@@ -231,7 +280,7 @@
     .seg button { padding: 7px 16px; }
     .tb-row { flex: 1; justify-content: flex-end; }
     .searchbox { flex: 0 1 640px; max-width: 640px; }
-    .tb-row select { width: 260px; max-width: none; }
+    .lgbtn { padding: 0 16px; }
     .cols { columns: 360px; column-gap: 24px; }
     /* detail, full width (aligned with header):
        no video  → [scoreboard | stats+info]
@@ -268,9 +317,42 @@
     .sports { margin: 0 -12px; padding: 0 12px 12px; }
     .seg button { padding: 7px 2px; gap: 4px; font-size: 11.5px; }
     .seg button .c { display: none; }
-    .tb-row select { width: 42%; }
+    .strip { margin: 0 -12px; padding: 8px 12px 0; }
     .st { width: 54px; }
     .teams { padding: 9px 8px; }
+  }
+  @media (pointer: coarse) {
+    .searchbox input { font-size: 16px; padding-top: 8px; padding-bottom: 8px; } /* below 16px iOS zooms in on focus */
+  }
+  /* phones in landscape: brand + sports share one row, toolbar another */
+  @media (max-height: 480px) and (min-width: 560px) {
+    header .inner { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; }
+    .topbar { padding: 8px 0; gap: 12px; }
+    .conn:not(.err) #conn-text { display: none; }
+    .sports { margin: 0 -16px 0 0; padding: 8px 16px 8px 0; }
+    #toolbar { grid-column: 1 / -1; }
+    .toolbar { flex-direction: row; align-items: center; padding-bottom: 8px; }
+    .toolbar .seg { flex: 0 0 auto; }
+    .toolbar .seg button { padding: 7px 9px; }
+    .toolbar .tb-row { flex: 1; min-width: 0; }
+    .toolbar .kbd { display: none; }
+    .searchbox input { padding-right: 30px; }
+    .detailbar { padding-bottom: 8px; }
+    .strip { padding-top: 6px; }
+    .strip .chip { min-height: 32px; }
+    .dayh { margin-top: 12px; font-size: 15px; padding-bottom: 6px; }
+    .cols .section { padding-top: 10px; }
+    .sheet { height: calc(100dvh - 12px); }
+    .sheet-h { flex-direction: row; align-items: center; padding: 8px 18px; }
+    .sheet-h .sheet-t { flex: 1; } .sheet-h .searchbox { flex: 1; order: -1; }
+    .sheet-f { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .sheet-f button { min-height: 40px; }
+  }
+  @media (max-height: 480px) and (min-width: 700px) {
+    .sports { margin-right: -28px; padding-right: 28px; }
+  }
+  @media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) {
+    .toolbar .seg button .c { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before { animation: none !important; transition: none !important; }
@@ -289,6 +371,17 @@
   </div>
 </header>
 <main class="wrap" id="app"></main>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-h">
+    <div class="sheet-t"><h2 id="sheet-title">Choose leagues</h2><button class="sheet-x" id="sheet-x" aria-label="Close">&times;</button></div>
+    <div class="searchbox">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="sheet-q" type="search" placeholder="Country or league" autocomplete="off" aria-label="Search country or league">
+    </div>
+  </div>
+  <div class="sheet-b" id="sheet-b"></div>
+  <div class="sheet-f"><button id="sheet-reset">Reset</button><button class="go" id="sheet-go"></button></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
 const BRAND = "2482975601191952386"; // primary brand (duel), also used for the player embed
@@ -314,14 +407,23 @@ const STAT_LABELS = { corners: "Corners", yellow_cards: "Yellow cards", yellow_r
 /* ---------- state ---------- */
 const STORE = "livescore:v2";
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })();
-const filters = Object.assign({ sport: "1", view: "all", league: "", q: "" }, saved.filters || {});
-filters.q = "";
+const filters = Object.assign({ sport: "1", view: "all" }, saved.filters || {}, { q: "", day: "" });
+// League selection, one per sport. A match is shown when all=true, or its league is in a
+// preset (and not in `exc`), or it was picked by hand (`inc`). Nothing selected = everything.
+const DEFAULT_SEL = { "1": { scopes: ["top", "uefa", "nat"] } };
+const sels = saved.sels || {};
+if (!saved.sels && filters.league) sels[filters.sport] = { scopes: [], inc: [filters.league], exc: [] }; // old single-league filter
+delete filters.league;
+function sel() {
+  const d = DEFAULT_SEL[filters.sport] || {};
+  return sels[filters.sport] || (sels[filters.sport] = { all: false, scopes: [...(d.scopes || [])], inc: [], exc: [] });
+}
 const pinned = new Set(saved.pinned || []);
 const collapsed = new Set(saved.collapsed || []);
 function persist() {
   try {
     localStorage.setItem(STORE, JSON.stringify({
-      filters: { sport: filters.sport, view: filters.view, league: filters.league },
+      filters: { sport: filters.sport, view: filters.view }, sels,
       pinned: [...pinned], collapsed: [...collapsed],
     }));
   } catch (e) {}
@@ -395,6 +497,7 @@ function cleanEvent(eid, ev, tournaments, categories) {
   const c = categories[desc.category] || {};
   const st = ev.state || {}, sc = ev.score;
   const ms = String(st.match_status ?? "");
+  if (desc.type === "tournament") return null; // outright bets ("World Cup v 19550400"), not matches
   if (desc.virtual) return null; // exclude esports / simulated ("(E)") matches
   if (DROP_STATUS.has(ms)) return null;
   const finished = FINISHED_STATUS.has(ms);
@@ -402,7 +505,7 @@ function cleanEvent(eid, ev, tournaments, categories) {
   return {
     id: eid, slug: desc.slug, scheduled: desc.scheduled,
     sport_id: desc.sport, sport: sportNames[desc.sport] || desc.sport,
-    country: c.name, league: t.name,
+    country: (c.name || "").trim(), league: (t.name || "").trim(),
     home: home.name, away: away.name,
     home_abbr: home.abbreviation || "", away_abbr: away.abbreviation || "",
     is_live: isLive, finished: finished, match_status: ms,
@@ -596,7 +699,7 @@ function renderSports() {
     b.onclick = () => {
       if (filters.sport === b.dataset.sport && !isDetail()) return;
       filters.sport = b.dataset.sport;
-      filters.league = ""; limit = LIMIT_STEP; listScroll = 0;
+      filters.day = ""; limit = LIMIT_STEP; listScroll = 0;
       persist();
       sportsKey = "";
       if (isDetail()) location.hash = "#/";
@@ -646,10 +749,10 @@ function build() {
             <span class="kbd">/</span>
             <button class="clear" id="f-clear" aria-label="Clear search">&times;</button>
           </div>
-          <select id="f-league" aria-label="League"></select>
+          <button class="lgbtn" id="f-leagues" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Leagues<span class="n"></span></button>
         </div>
       </div>`;
-    app.innerHTML = `<div id="list"></div>`;
+    app.innerHTML = `<div class="strip" id="scopes" role="group" aria-label="Competitions"></div><div class="strip days" id="days" role="group" aria-label="Day"></div><div id="list"></div>`;
     const q = $("#f-q"), box = $("#sbox");
     q.value = filters.q;
     const upd = () => box.classList.toggle("has", !!q.value);
@@ -657,11 +760,16 @@ function build() {
     q.addEventListener("input", () => { upd(); clearTimeout(deb); deb = setTimeout(() => { filters.q = q.value; limit = LIMIT_STEP; renderList(); }, 120); });
     q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; filters.q = ""; upd(); renderList(); q.blur(); } });
     $("#f-clear").addEventListener("click", () => { q.value = ""; filters.q = ""; upd(); renderList(); q.focus(); });
-    $("#f-league").addEventListener("change", e => { filters.league = e.target.value; limit = LIMIT_STEP; persist(); renderList(); });
+    $("#f-leagues").addEventListener("click", openSheet);
+    $("#scopes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) toggleScope(b.dataset.scope); });
+    $("#days").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      filters.day = b.dataset.day; limit = LIMIT_STEP; renderList();
+    });
     $("#seg").addEventListener("click", e => {
       const b = e.target.closest("button[data-view]");
       if (!b) return;
-      filters.view = b.dataset.view; limit = LIMIT_STEP; persist(); renderList(); window.scrollTo(0, 0);
+      filters.view = b.dataset.view; filters.day = ""; limit = LIMIT_STEP; persist(); renderList(); window.scrollTo(0, 0);
     });
     $("#list").addEventListener("click", onListClick);
     upd();
@@ -674,26 +782,175 @@ function refresh() {
   else renderList();
 }
 
-function syncLeague(sel, arr) {
-  const byCountry = new Map();
-  for (const m of arr) {
-    const c = m.country || "Other";
-    if (!byCountry.has(c)) byCountry.set(c, new Set());
-    byCountry.get(c).add(m.league || "?");
-  }
-  const countries = [...byCountry.keys()].sort();
-  const sig = countries.map(c => c + ":" + [...byCountry.get(c)].sort().join(",")).join("|");
-  if (sel.dataset.sig !== sig) {
-    sel.dataset.sig = sig;
-    sel.innerHTML = `<option value="">All leagues</option>` + countries.map(c =>
-      `<optgroup label="${esc(c)}">` + [...byCountry.get(c)].sort().map(l =>
-        `<option value="${esc(c + " · " + l)}">${esc(l)}</option>`).join("") + `</optgroup>`).join("");
-  }
-  const valid = filters.league && [...sel.options].some(o => o.value === filters.league);
-  sel.value = valid ? filters.league : "";
-  sel.classList.toggle("set", !!valid);
-  return valid;
+/* ---------- competitions: presets + hand-picked leagues ---------- */
+
+const EUROPE = new Set("Albania,Andorra,Armenia,Austria,Azerbaijan,Belarus,Belgium,Bosnia & Herzegovina,Bulgaria,Croatia,Cyprus,Czechia,Czech Republic,Denmark,England,Estonia,Faroe Islands,Finland,France,Georgia,Germany,Gibraltar,Greece,Hungary,Iceland,Ireland,Republic of Ireland,Israel,Italy,Kazakhstan,Kosovo,Latvia,Liechtenstein,Lithuania,Luxembourg,Malta,Moldova,Montenegro,Netherlands,North Macedonia,Northern Ireland,Norway,Poland,Portugal,Romania,Russia,San Marino,Scotland,Serbia,Slovakia,Slovenia,Spain,Sweden,Switzerland,Turkey,Turkiye,Ukraine,Wales".split(","));
+// first division + main cups of the big leagues, in display order
+const TOP = {
+  England: /^(Premier League|FA Cup|EFL Cup|League Cup|Community Shield)$/i,
+  Spain: /^(LaLiga|Copa del Rey|Super ?copa.*|Super Cup)$/i,
+  Italy: /^(Serie A|Coppa Italia|Super ?coppa.*|Super Cup)$/i,
+  Germany: /^(Bundesliga|DFB.*|Super ?cup)$/i,
+  France: /^(Ligue 1|Coupe de France|Troph.*|Super Cup)$/i,
+  Portugal: /^(Primeira Liga|Liga Portugal|Ta[cç]a .*|League Cup|Super.*)$/i,
+  Netherlands: /^(Eredivisie|KNVB.*|.*Shield|Super Cup)$/i,
+};
+const TOP_ORDER = Object.keys(TOP);
+const isIntl = c => /^international/i.test(c);
+const notSenior = l => /women|\bU-?\d\d\b|youth|primavera/i.test(l);
+const SCOPES = [
+  { id: "top", label: "Top Europe", tip: "First division and cups: England, Spain, Italy, Germany, France, Portugal, Netherlands",
+    has: (c, l) => !!TOP[c] && TOP[c].test(l) && !notSenior(l) },
+  { id: "uefa", label: "UEFA cups", tip: "Champions League, Europa League, Conference League, Super Cup",
+    has: (c, l) => isIntl(c) && /^UEFA (champions|europa|conference|super ?cup)/i.test(l) && !notSenior(l) },
+  { id: "nat", label: "National teams", tip: "World Cup, EURO, Nations League, European qualifiers, friendlies",
+    has: (c, l) => isIntl(c) && /world cup|\beuro\b|nations league|finalissima|international friendl|friendly international/i.test(l)
+      && !/club|afc|caf|concacaf|conmebol|ofc|africa|asia/i.test(l) && !notSenior(l) },
+  { id: "eur", label: "All Europe", tip: "Every domestic league and cup in Europe", has: c => EUROPE.has(c) },
+  { id: "wom", label: "Women", tip: "Every women's competition", has: (c, l) => /women/i.test(l) },
+];
+const hasScopes = () => filters.sport === "1";
+const inScopes = (s, c, l) => hasScopes() && SCOPES.some(x => s.scopes.includes(x.id) && x.has(c, l));
+const isFiltering = s => !s.all && (s.scopes.length > 0 || s.inc.length > 0);
+function leagueOn(c, l, k) { // is this league part of the current selection?
+  const s = sel();
+  return isFiltering(s) && (s.inc.includes(k) || (inScopes(s, c, l) && !s.exc.includes(k)));
 }
+const matchOn = m => !isFiltering(sel()) || leagueOn(m.country || "Other", m.league || "?", groupKey(m));
+
+function selChanged() { limit = LIMIT_STEP; persist(); renderList(); prefetchStreams(); }
+function toggleScope(id) {
+  const s = sel();
+  if (id === "all") {
+    // "All" keeps the selection, so a second tap brings it back
+    if (isFiltering(s)) s.all = true; else if (s.all) s.all = false;
+  } else if (s.all) { s.all = false; s.scopes = [id]; s.inc = []; s.exc = []; }
+  else {
+    s.scopes = s.scopes.includes(id) ? s.scopes.filter(x => x !== id) : [...s.scopes, id];
+    const def = SCOPES.find(x => x.id === id); // the chip means the whole group again
+    const keep = k => { const [c, ...l] = k.split(" · "); return !def.has(c, l.join(" · ")); };
+    s.inc = s.inc.filter(keep); s.exc = s.exc.filter(keep);
+  }
+  selChanged();
+}
+function setLeague(c, l, k, on) {
+  const s = sel();
+  if (!isFiltering(s)) { s.all = false; s.scopes = []; s.inc = []; s.exc = []; } // from "All": start a fresh pick
+  s.inc = s.inc.filter(x => x !== k); s.exc = s.exc.filter(x => x !== k);
+  const preset = inScopes(s, c, l);
+  if (on && !preset) s.inc.push(k);
+  if (!on && preset) s.exc.push(k);
+}
+
+function patchStrip(el, html) { // re-render only on change, keeping scroll position and keyboard focus
+  if (!el || el._html === html) return;
+  const x = el.scrollLeft, f = [...el.children].indexOf(document.activeElement);
+  el.innerHTML = el._html = html; el.scrollLeft = x;
+  if (f >= 0 && el.children[f]) el.children[f].focus({ preventScroll: true });
+}
+function renderScopes(inView) {
+  const s = sel(), on = isFiltering(s);
+  const btn = (id, label, n, pressed, tip) => `<button class="chip" data-scope="${id}" aria-pressed="${pressed}" title="${esc(tip)}">${label}<span class="c">${n}</span></button>`;
+  patchStrip($("#scopes"), !hasScopes() ? "" :
+    btn("all", "All", inView.length, !on, on ? "Show every league" : "Tap again to go back to your selection") +
+    SCOPES.map(x => btn(x.id, x.label, inView.filter(m => x.has(m.country, m.league)).length, on && s.scopes.includes(x.id), x.tip)).join(""));
+  const n = $("#f-leagues .n");
+  if (n) n.textContent = on ? new Set(inView.filter(matchOn).map(groupKey)).size || "0" : "";
+}
+
+/* day strip + day headings (Upcoming) */
+const dayKey = ts => { const d = new Date(ts * 1000); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const MAX_DAYS = 10;
+function renderDays(arr) { // returns the matches of the chosen day
+  const el = $("#days");
+  if (filters.view !== "upcoming") { patchStrip(el, ""); return arr; }
+  const days = new Map();
+  for (const m of arr) { const k = dayKey(m.scheduled); days.has(k) ? days.get(k).n++ : days.set(k, { n: 1, ts: m.scheduled }); }
+  const keys = [...days.keys()], near = keys.slice(0, MAX_DAYS), later = keys.slice(MAX_DAYS);
+  if (filters.day && filters.day !== "later" && !days.has(filters.day)) filters.day = "";
+  if (filters.day === "later" && !later.length) filters.day = "";
+  const btn = (k, label, n) => `<button class="chip" data-day="${k}" aria-pressed="${filters.day === k}">${label}<span class="c">${n}</span></button>`;
+  patchStrip(el, keys.length < 2 ? "" : btn("", "Any day", arr.length) +
+    near.map(k => btn(k, esc(dayLabel(days.get(k).ts)), days.get(k).n)).join("") +
+    (later.length ? btn("later", "Later", later.reduce((a, k) => a + days.get(k).n, 0)) : ""));
+  if (!filters.day) return arr;
+  return arr.filter(m => { const k = dayKey(m.scheduled); return filters.day === "later" ? later.includes(k) : k === filters.day; });
+}
+
+// big competitions first
+function rank(g) {
+  if (filters.sport !== "1") return 0;
+  const c = g.country, l = g.league;
+  if (SCOPES[1].has(c, l)) return /champions/i.test(l) ? 0 : /europa/i.test(l) ? 1 : 2;
+  if (SCOPES[2].has(c, l)) return 3;
+  if (SCOPES[0].has(c, l)) return 4 + TOP_ORDER.indexOf(c) + (/^(Premier League|LaLiga|Serie A|Bundesliga|Ligue 1|Primeira Liga|Liga Portugal|Eredivisie)$/i.test(l) ? 0 : 10);
+  return EUROPE.has(c) ? 30 : 40;
+}
+
+/* ---------- league picker ---------- */
+
+function openSheet() {
+  const by = new Map(), add = (c, l, n) => {
+    if (!by.has(c)) by.set(c, new Map());
+    by.get(c).set(l, (by.get(c).get(l) || 0) + n);
+  };
+  for (const m of Object.values(matches)) if (m.sport_id === filters.sport) add(m.country || "Other", m.league || "?", 1);
+  for (const k of sel().inc) { const [c, ...l] = k.split(" · "); add(c, l.join(" · "), 0); } // picked, but no matches today
+  const soccer = hasScopes(), regions = [["Cups and national teams", []], ["Main leagues", []], [soccer ? "Rest of Europe" : "Countries", []], ["Rest of the world", []]];
+  for (const c of [...by.keys()].sort()) regions[isIntl(c) ? 0 : !soccer ? 2 : TOP[c] ? 1 : EUROPE.has(c) ? 2 : 3][1].push(c);
+  regions[1][1].sort((a, b) => TOP_ORDER.indexOf(a) - TOP_ORDER.indexOf(b));
+  $("#sheet-b").innerHTML = regions.filter(r => r[1].length).map(([name, cs]) => `<section><h3>${name}</h3>` + cs.map(c => {
+    const ls = [...by.get(c)].map(([league, n]) => ({ country: c, league, n })).sort((a, b) => rank(a) - rank(b) || b.n - a.n || a.league.localeCompare(b.league));
+    return `<div class="ctry"><button class="ctry-n" data-c="${esc(c)}">${esc(c)}<small></small></button><div class="lgs">` + ls.map(x =>
+      `<button class="chip" data-c="${esc(c)}" data-l="${esc(x.league)}">${esc(x.league)}<span class="c">${x.n}</span></button>`).join("") + `</div></div>`;
+  }).join("") + `</section>`).join("") + `<div class="sheet-none" hidden>No league with that name today.</div>`;
+  $("#sheet-q").value = "";
+  syncSheet();
+  $("#sheet").showModal();
+  $("#sheet-b").scrollTop = 0;
+  if (matchMedia("(pointer: coarse)").matches) $("#sheet-x").focus(); // don't pop the keyboard on touch
+  else $("#sheet-q").focus();
+}
+function syncSheet() {
+  document.querySelectorAll("#sheet-b .chip").forEach(b => b.setAttribute("aria-pressed", leagueOn(b.dataset.c, b.dataset.l, b.dataset.c + " · " + b.dataset.l)));
+  document.querySelectorAll("#sheet-b .ctry").forEach(el => {
+    const all = [...el.querySelectorAll(".chip:not([hidden])")].every(b => b.getAttribute("aria-pressed") === "true");
+    el.querySelector("small").textContent = all ? "Clear all" : "Select all";
+  });
+  const n = Object.values(matches).filter(m => m.sport_id === filters.sport && viewMatch(m) && matchOn(m)).length;
+  $("#sheet-go").textContent = (isFiltering(sel()) ? "Show " : "Show all ") + n + " " + (filters.view === "all" ? "" : filters.view + " ") + (n === 1 ? "match" : "matches");
+}
+$("#sheet-b").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.l !== undefined) setLeague(b.dataset.c, b.dataset.l, b.dataset.c + " · " + b.dataset.l, b.getAttribute("aria-pressed") !== "true");
+  else {
+    const bs = [...b.parentNode.querySelectorAll(".chip:not([hidden])")], on = !bs.every(x => x.getAttribute("aria-pressed") === "true");
+    bs.forEach(x => setLeague(x.dataset.c, x.dataset.l, x.dataset.c + " · " + x.dataset.l, on));
+  }
+  syncSheet(); selChanged();
+});
+const plain = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+$("#sheet-q").addEventListener("input", e => {
+  const q = plain(e.target.value.trim());
+  let any = false;
+  document.querySelectorAll("#sheet-b section").forEach(sec => {
+    let secAny = false;
+    sec.querySelectorAll(".ctry").forEach(el => {
+      const c = plain(el.querySelector(".ctry-n").dataset.c);
+      let has = false;
+      el.querySelectorAll(".chip").forEach(b => { const ok = !q || (c + " " + plain(b.dataset.l)).includes(q); b.hidden = !ok; has = has || ok; });
+      el.hidden = !has; secAny = secAny || has;
+    });
+    sec.hidden = !secAny; any = any || secAny;
+  });
+  $(".sheet-none").hidden = any;
+  $("#sheet-b").scrollTop = 0;
+  syncSheet();
+});
+$("#sheet-reset").addEventListener("click", () => { delete sels[filters.sport]; syncSheet(); selChanged(); });
+["#sheet-x", "#sheet-go"].forEach(q => $(q).addEventListener("click", () => $("#sheet").close()));
+$("#sheet").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); }); // backdrop
+$("#sheet").addEventListener("close", () => window.scrollTo(0, 0));
 
 const groupKey = m => (m.country || "Other") + " · " + (m.league || "?");
 
@@ -704,17 +961,9 @@ function viewMatch(m) {
   return true;
 }
 
-function applyFilters(arr, leagueValid) {
-  const q = filters.q.trim().toLowerCase();
-  return arr.filter(m => {
-    if (!viewMatch(m)) return false;
-    if (leagueValid && groupKey(m) !== filters.league) return false;
-    if (q) {
-      const hay = ((m.home || "") + " " + (m.away || "") + " " + (m.league || "") + " " + (m.country || "")).toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
+function bySearch(arr) {
+  const q = plain(filters.q.trim());
+  return !q ? arr : arr.filter(m => plain([m.home, m.away, m.league, m.country].join(" ")).includes(q));
 }
 
 function teamRow(name, abbr, cls) {
@@ -737,7 +986,7 @@ function matchCard(m) {
          (t.sub ? `<span class="ph">${esc(t.sub)}</span>` : "") + tv;
   } else {
     const day = dayLabel(m.scheduled);
-    st = `<span class="kt">${fmtTime(m.scheduled)}</span>${day !== "Today" ? `<span class="day">${day}</span>` : ""}`;
+    st = `<span class="kt">${fmtTime(m.scheduled)}</span>${day !== "Today" && filters.view !== "upcoming" ? `<span class="day">${day}</span>` : ""}`;
   }
 
   const scs = (m.is_live || m.finished)
@@ -758,16 +1007,19 @@ function skeleton() {
   return h;
 }
 
-function emptyState(bySport) {
-  const sport = sportNames[filters.sport] || "matches";
-  if (filters.q || filters.league) {
-    return `<div class="empty"><div class="big">🔍</div><b>No matches found</b>Try another team or league.<br><button data-act="clear">Clear filters</button></div>`;
+function emptyState(mine, inView) {
+  const sport = sportNames[filters.sport] || "matches", ic = `<div class="big">${sportIcon(sport)}</div>`;
+  const what = (filters.view === "all" ? "" : filters.view + " ") + sport.toLowerCase();
+  if (filters.q) {
+    return `<div class="empty"><div class="big">🔍</div><b>No matches found</b>Try another team or league.<br><button data-act="clear">Clear search</button></div>`;
   }
-  if (filters.view === "live") {
-    const up = bySport.some(m => !m.is_live && !m.finished);
-    return `<div class="empty"><div class="big">${sportIcon(sport)}</div><b>No live ${esc(sport.toLowerCase())} right now</b>Check back soon.${up ? `<br><button data-act="upcoming">See upcoming</button>` : ""}</div>`;
+  const up = filters.view === "live" && mine.some(m => !m.is_live && !m.finished);
+  const upBtn = up ? `<br><button data-act="upcoming">See upcoming</button>` : "";
+  if (isFiltering(sel()) && inView.length) {
+    return `<div class="empty">${ic}<b>No ${esc(what)} in your leagues</b>${inView.length} in other leagues.${upBtn}<br><button data-act="all">Show all leagues</button></div>`;
   }
-  return `<div class="empty"><div class="big">${sportIcon(sport)}</div><b>Nothing here yet</b>No ${esc(filters.view === "all" ? "" : filters.view + " ")}${esc(sport.toLowerCase())} in the feed.</div>`;
+  if (filters.view === "live") return `<div class="empty">${ic}<b>No live ${esc(sport.toLowerCase())} right now</b>Check back soon.${upBtn}</div>`;
+  return `<div class="empty">${ic}<b>Nothing here yet</b>No ${esc(what)} in the feed.</div>`;
 }
 
 function onListClick(e) {
@@ -785,9 +1037,11 @@ function onListClick(e) {
   } else if (t.classList.contains("more")) {
     limit += LIMIT_STEP; renderList();
   } else if (t.dataset.act === "clear") {
-    filters.q = ""; filters.league = ""; persist();
+    filters.q = "";
     const q = $("#f-q"); if (q) { q.value = ""; $("#sbox").classList.remove("has"); }
     renderList();
+  } else if (t.dataset.act === "all") {
+    toggleScope("all");
   } else if (t.dataset.act === "upcoming") {
     filters.view = "upcoming"; persist(); renderList();
   }
@@ -798,10 +1052,11 @@ function renderList() {
   if (!list) return;
   const all = sorted();
   const bySport = all.filter(m => m.sport_id === filters.sport);
+  const mine = bySport.filter(matchOn), inView = bySport.filter(viewMatch);
 
-  // segment counts
-  const counts = { all: bySport.length, live: 0, upcoming: 0, finished: 0 };
-  for (const m of bySport) counts[m.is_live ? "live" : m.finished ? "finished" : "upcoming"]++;
+  // segment counts (of the selected leagues)
+  const counts = { all: mine.length, live: 0, upcoming: 0, finished: 0 };
+  for (const m of mine) counts[m.is_live ? "live" : m.finished ? "finished" : "upcoming"]++;
   document.querySelectorAll("#seg button").forEach(b => {
     const on = b.dataset.view === filters.view;
     b.classList.toggle("on", on); b.setAttribute("aria-selected", on);
@@ -810,25 +1065,39 @@ function renderList() {
 
   if (!loaded) { list.innerHTML = skeleton(); listSig = ""; return; }
 
-  const leagueValid = syncLeague($("#f-league"), bySport.filter(viewMatch));
-  const arr = applyFilters(bySport, leagueValid);
+  renderScopes(inView);
+  // searching looks in every league, not only the selected ones
+  const arr = renderDays(filters.q.trim() ? bySearch(inView) : mine.filter(viewMatch));
   if (!arr.length) {
-    const html = emptyState(bySport);
+    const html = emptyState(mine, inView);
     if (listSig !== "empty:" + html) { list.innerHTML = html; listSig = "empty:" + html; }
     return;
   }
 
+  const byDay = filters.view === "upcoming"; // upcoming reads as a calendar: day → league → time
   const groups = new Map();
   for (const m of arr) {
-    const k = groupKey(m);
-    if (!groups.has(k)) groups.set(k, { country: m.country || "Other", league: m.league || "?", ms: [] });
-    groups.get(k).ms.push(m);
+    const k = groupKey(m), d = byDay ? dayKey(m.scheduled) : "", gk = d + "|" + k;
+    if (!groups.has(gk)) groups.set(gk, { k, d, ts: m.scheduled, country: m.country || "Other", league: m.league || "?", live: 0, ms: [] });
+    const g = groups.get(gk);
+    g.ms.push(m); if (m.is_live) g.live = 1;
   }
-  const ordered = [...groups.entries()].sort((a, b) => pinned.has(b[0]) - pinned.has(a[0]));
+  const dayOrder = [...new Set([...groups.values()].map(g => g.d))];
+  const dayN = {}; for (const g of groups.values()) dayN[g.d] = (dayN[g.d] || 0) + g.ms.length;
+  const ordered = [...groups.values()].sort((a, b) => dayOrder.indexOf(a.d) - dayOrder.indexOf(b.d) ||
+    pinned.has(b.k) - pinned.has(a.k) || b.live - a.live || rank(a) - rank(b));
 
   let shown = 0, html = "", sig = "", rendered = [];
-  for (const [k, g] of ordered) {
+  let day = null;
+  for (const g of ordered) {
+    const k = g.k;
     if (shown >= limit) break;
+    if (g.d !== day) {
+      if (day !== null) html += `</div>`;
+      day = g.d;
+      html += (byDay ? `<h2 class="dayh">${esc(dayLabel(g.ts))}<span>${dayN[g.d]} ${dayN[g.d] === 1 ? "match" : "matches"}</span></h2>` : "") + `<div class="cols">`;
+      sig += "@" + day + (byDay ? dayLabel(g.ts) + dayN[g.d] : "");
+    }
     const isCol = collapsed.has(k) && !filters.q;
     const liveN = g.ms.filter(m => m.is_live).length;
     const ms = isCol ? [] : g.ms.slice(0, Math.max(0, limit - shown));
@@ -846,8 +1115,8 @@ function renderList() {
     html += `</div></section>`;
     sig += k + (isCol ? "-" : "+") + (pinned.has(k) ? "*" : "") + liveN + ":" + ms.map(m => m.id).join(",") + "|";
   }
-  const remaining = arr.length - shown - [...groups.entries()].filter(([k]) => collapsed.has(k) && !filters.q).reduce((n, [, g]) => n + g.ms.length, 0);
-  html = `<div class="cols">${html}</div>`;
+  const remaining = arr.length - shown - [...groups.values()].filter(g => collapsed.has(g.k) && !filters.q).reduce((n, g) => n + g.ms.length, 0);
+  html += `</div>`;
   if (shown >= limit && remaining > 0) html += `<button class="more">Show ${Math.min(LIMIT_STEP, remaining)} more · ${remaining} left</button>`;
   sig += "#" + remaining;
 
@@ -1040,7 +1309,7 @@ async function prefetchStreams() {
   prefetching = true;
   try {
     // one check per live match (result kept for the session), only for the sport on screen, max 40, spaced out
-    const live = sorted().filter(m => m.is_live && m.sport_id === filters.sport && streamFlags[m.id] === undefined).slice(0, 40);
+    const live = sorted().filter(m => m.is_live && m.sport_id === filters.sport && matchOn(m) && streamFlags[m.id] === undefined).slice(0, 40);
     for (const m of live) {
       if (document.hidden || isDetail()) break;
       const urls = await fetchRindles(m.id);
